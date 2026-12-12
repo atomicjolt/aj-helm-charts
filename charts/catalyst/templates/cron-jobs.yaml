@@ -38,6 +38,7 @@ spec:
                     name: catalyst-config
                 - configMap:
                     name: catalyst-app-config
+                {{- include "catalyst.configFilesSource" $top | nindent 16 }}
 ---
 {{- end }}
 {{- end }}

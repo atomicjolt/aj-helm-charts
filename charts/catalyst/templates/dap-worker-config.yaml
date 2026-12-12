@@ -3,6 +3,6 @@ kind: ConfigMap
 metadata:
   name: catalyst-dap-worker-config
 data:
-  specific.toml: |
+  10-dap-worker.toml: |
     [catalyst]
     run_dap_poller = true

@@ -13,6 +13,10 @@ spec:
     type: Recreate
   template:
     metadata:
+      {{- with include "catalyst.configFilesChecksum" . }}
+      annotations:
+        {{- . | nindent 8 }}
+      {{- end }}
       labels:
         app: catalyst-worker
         cluster: catalyst-workers
@@ -136,6 +140,7 @@ spec:
               name: catalyst-config
           - configMap:
               name: catalyst-worker-config
+          {{- include "catalyst.configFilesSource" . | nindent 10 }}
       - name: "shared-storage"
         persistentVolumeClaim:
           claimName: "shared-storage"

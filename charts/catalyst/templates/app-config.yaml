@@ -7,7 +7,7 @@ metadata:
     "helm.sh/hook-weight": "-10"
     "argocd.argoproj.io/sync-wave": "-10"
 data:
-  specific.toml: |
+  10-app.toml: |
     [phoenix]
     serve_endpoints = true
 

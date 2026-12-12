@@ -14,6 +14,10 @@ spec:
       app: catalyst-lead-worker
   template:
     metadata:
+      {{- with include "catalyst.configFilesChecksum" . }}
+      annotations:
+        {{- . | nindent 8 }}
+      {{- end }}
       labels:
         app: catalyst-lead-worker
         cluster: catalyst-workers
@@ -74,6 +78,7 @@ spec:
               name: catalyst-config
           - configMap:
               name: catalyst-lead-worker-config
+          {{- include "catalyst.configFilesSource" . | nindent 10 }}
       - name: "shared-storage"
         persistentVolumeClaim:
           claimName: "shared-storage"

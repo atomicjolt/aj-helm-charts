@@ -22,6 +22,10 @@ spec:
       app: catalyst-app
   template:
     metadata:
+      {{- with include "catalyst.configFilesChecksum" . }}
+      annotations:
+        {{- . | nindent 8 }}
+      {{- end }}
       labels:
         app: catalyst-app
 {{- if .Values.elasticsearchWhitelistLabels }}
@@ -89,6 +93,7 @@ spec:
                 name: catalyst-config
             - configMap:
                 name: catalyst-app-config
+            {{- include "catalyst.configFilesSource" . | nindent 12 }}
         - name: "shared-storage"
           persistentVolumeClaim:
             claimName: "shared-storage"

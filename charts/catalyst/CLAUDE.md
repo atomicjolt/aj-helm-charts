@@ -36,7 +36,7 @@ helm template my-release . -f my-values.yaml --debug
 
 ## Architecture: Deployment Types
 
-All three deployments run the same container image (`.Values.image.repository`:`.Values.image.tag`) but are differentiated by their ConfigMap-injected `specific.toml`, which controls which Catalyst subsystems activate.
+All three deployments run the same container image (`.Values.image.repository`:`.Values.image.tag`) but are differentiated by their ConfigMap-injected `10-<role>.toml` (`10-app.toml`, `10-worker.toml`, ...), which controls which Catalyst subsystems activate.
 
 | Deployment | Config | Scheduler | Regular jobs | Slow jobs | Phoenix endpoints |
 |---|---|---|---|---|---|
@@ -49,8 +49,11 @@ The lead-worker is always `replicas: 1` (single instance for cluster coordinatio
 ## Config and Secrets
 
 Each pod mounts a projected volume at `/etc/catalyst` that combines:
-1. **Secret** `catalyst-config` — app secrets (database URL, API keys, etc.). Can be populated via `externalSecrets.config`.
-2. **ConfigMap** `catalyst-{app|worker|lead-worker}-config` — role-specific TOML that activates/deactivates Catalyst subsystems.
+1. **ConfigMap** `catalyst-config-files` (only when `appConfig.files` is set) — non-secret settings, e.g. `00-default.toml`. Changing them rolls the Deployments (`checksum/config-files` pod annotation).
+2. **ConfigMap** `catalyst-{app|worker|lead-worker|dap-worker}-config` — `10-<role>.toml`, role-specific TOML that activates/deactivates Catalyst subsystems. Migrations and cron jobs use the app's.
+3. **Secret** `catalyst-config` — app secrets (database URL, vault keys, API keys, etc.), e.g. `20-credentials.toml`. Can be populated via `externalSecrets.config`.
+
+Catalyst (from the release that added `Catalyst.TomlDirProvider`) loads every `*.toml` in `/etc/catalyst` in filename order, later files deep-merging over earlier ones, so the numeric prefixes set precedence. Older Catalyst images read only `shared.toml` and `specific.toml` and fail to boot with this chart. Filenames must be unique across the three sources; duplicate paths stop pods from starting.
 
 The app also uses `REPLACE_OS_VARS=true` and `ERLANG_NAME` set from the pod IP (for Erlang clustering).
 
@@ -88,6 +91,6 @@ Required values that have no defaults and must be provided:
 - `appIngressClassName` — ingress class (e.g., `alb`)
 
 Optional:
-- `panelHostname` — host for the admin panel (`/panel`). When set, it gets its own Ingress rule and TLS host and is written to the app's `specific.toml` as `panel_host`, and Catalyst 404s `/panel` on any other host. The ALB controller discovers certs for every TLS host, so only set it once an ACM cert covering it exists in that region, or the ingress fails to reconcile.
+- `panelHostname` — host for the admin panel (`/panel`). When set, it gets its own Ingress rule and TLS host and is written to the app's `10-app.toml` as `panel_host`, and Catalyst 404s `/panel` on any other host. The ALB controller discovers certs for every TLS host, so only set it once an ACM cert covering it exists in that region, or the ingress fails to reconcile.
 
 The `catalyst-config` Secret must exist before install unless `externalSecrets.config.enabled: true` (which creates it via the External Secrets Operator as a pre-install hook).

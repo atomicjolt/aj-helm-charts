@@ -3,7 +3,7 @@ kind: ConfigMap
 metadata:
   name: catalyst-worker-config
 data:
-  specific.toml: |
+  10-worker.toml: |
     [catalyst]
     run_scheduler = true
     run_slow_jobs = false
