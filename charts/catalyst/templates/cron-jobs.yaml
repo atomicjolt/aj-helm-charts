@@ -1,6 +1,7 @@
 {{- if .Values.cronjobs.enabled -}}
 {{- $top := . -}}
-{{- range $cronjob := .Values.cronjobs.jobs -}}
+{{- range $cronjob := .Values.cronjobs.jobs }}
+---
 apiVersion: batch/v1
 kind: CronJob
 metadata:
@@ -39,6 +40,5 @@ spec:
                 - configMap:
                     name: catalyst-app-config
                 {{- include "catalyst.configFilesSource" $top | nindent 16 }}
----
 {{- end }}
 {{- end }}
