@@ -99,9 +99,9 @@ externalSecrets:
     enabled: false
     data: []
     # data:
-    # - secretKey: redis.conf
+    # - secretKey: 20-credentials.toml
     #   remoteRef:
-    #     key: /path/redis.conf
+    #     key: /path/credentials.toml
     secretStoreRef: {}
     # secretStoreRef:
     #   name: aws-ssm
@@ -111,6 +111,19 @@ externalSecrets:
     target: 
       creationPolicy: Orphan
       deletionPolicy: Retain
+
+# Non-secret config files, mounted in /etc/catalyst next to the config Secret
+# and the role's 10-<role>.toml. Catalyst loads every *.toml there in filename
+# order, later files deep-merging over earlier ones, so prefix them to place
+# them: 00-default.toml (these), 10-<role>.toml (chart), 20-credentials.toml
+# (config Secret). Names must not clash with the Secret's keys; duplicate paths
+# stop pods from starting. Changing these files rolls the Deployments.
+appConfig:
+  files: {}
+  # files:
+  #   00-default.toml: |
+  #     [catalyst]
+  #     some_setting = "value"
 
 dnsSidecar:
   enabled: false
