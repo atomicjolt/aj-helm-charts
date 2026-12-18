@@ -7,6 +7,9 @@ image:
 elasticsearchWhitelistLabels: {}
 
 dapWorkerReplicaCount: 1
+# The lead worker must be a single instance (cluster coordination, slow jobs).
+# Only 0 (to park an environment) or 1 are allowed.
+leadWorkerReplicaCount: 1
 dapWorkerResources: {}
 dapWorkerAffinity: {}
 scheduledScaling:
