@@ -616,6 +616,21 @@ entries:
   catalyst-chart:
   - apiVersion: v2
     appVersion: 1.17.0
+    created: "2026-12-18T00:50:06.153381658Z"
+    dependencies:
+    - condition: redis.enabled
+      name: redis
+      repository: https://groundhog2k.github.io/helm-charts/
+      version: 2.1.2
+    description: Run catalyst web and worker instances
+    digest: f601eb366de674883d223c640a49bcc15860c63cb427bbd4683207f4a5d91e89
+    name: catalyst-chart
+    type: application
+    urls:
+    - https://github.com/atomicjolt/aj-helm-charts/releases/download/catalyst-chart-3.3.0/catalyst-chart-3.3.0.tgz
+    version: 3.3.0
+  - apiVersion: v2
+    appVersion: 1.17.0
     created: "2026-12-14T16:51:10.917676476Z"
     dependencies:
     - condition: redis.enabled
@@ -920,4 +935,4 @@ entries:
     urls:
     - https://github.com/atomicjolt/aj-helm-charts/releases/download/kube-release-notifier-0.1.0/kube-release-notifier-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-14T16:51:10.917795545Z"
+generated: "2026-12-18T00:50:06.153552276Z"
