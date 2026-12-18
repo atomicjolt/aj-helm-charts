@@ -7,8 +7,11 @@ metadata:
   labels:
     app: catalyst-lead-worker
 spec:
-  # There should only be one
-  replicas: 1
+  # There should only be one; 0 parks the environment
+  {{- if not (has (int .Values.leadWorkerReplicaCount) (list 0 1)) }}
+  {{- fail "leadWorkerReplicaCount must be 0 or 1" }}
+  {{- end }}
+  replicas: {{ .Values.leadWorkerReplicaCount }}
   selector:
     matchLabels:
       app: catalyst-lead-worker

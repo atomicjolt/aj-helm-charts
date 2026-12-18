@@ -44,7 +44,7 @@ All three deployments run the same container image (`.Values.image.repository`:`
 | `catalyst-worker` | `catalyst-worker-config` | on | on | off | — |
 | `catalyst-lead-worker` | `catalyst-lead-worker-config` | on | off | on | — |
 
-The lead-worker is always `replicas: 1` (single instance for cluster coordination and slow job processing). Workers use `strategy: Recreate`.
+The lead-worker runs `leadWorkerReplicaCount` replicas, which must be 1 (single instance for cluster coordination and slow job processing) or 0 to park an environment; any other value fails the render. Workers use `strategy: Recreate`.
 
 ## Config and Secrets
 
